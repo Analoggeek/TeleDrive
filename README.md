@@ -10,7 +10,7 @@
 
 **by Analoggeek**
 
-> **Release status:** No Analoggeek installers have been verified or published yet. The install instructions below describe the upstream project and may not apply until our own builds are available. See [build status and instructions](docs/ANALOGGEEK-BUILDS.md). iOS and Intel macOS are not currently supported.
+> **Release status:** Preview installers, when available, are listed on the [releases page](https://github.com/Analoggeek/TeleDrive/releases). They are not production-signed or verified on physical devices. The install instructions below describe the upstream project and may differ from preview builds. See [build status and instructions](docs/ANALOGGEEK-BUILDS.md). iOS and Intel macOS are not currently supported.
 
 Back up and browse your files using a private Telegram channel as storage.
 
