@@ -954,3 +954,10 @@ code, .route__tag { font-family: var(--font-mono); }
   .bar, .route__track, .skip { display: none; }
   body { background: #fff; color: #000; }
 }
+
+/* Publisher and build availability */
+.brand__by { display: block; color: var(--muted, #9ba8bd); font-size: .65rem; font-weight: 500; letter-spacing: .02em; }
+.release-notice { display: flex; flex-wrap: wrap; gap: .55rem 1rem; align-items: center; padding: 1rem 1.25rem; margin-top: 1.5rem; border: 1px solid rgba(145, 169, 224, .25); border-radius: 14px; background: rgba(104, 133, 196, .1); color: #c6d2e8; font-size: .875rem; line-height: 1.5; }
+.release-notice strong { color: #fff; }
+.release-notice span { flex: 1 1 26rem; }
+.release-notice a { color: #b9cbff; font-weight: 600; }

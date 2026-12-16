@@ -271,7 +271,7 @@ val debVersion = libs.versions.appVersion.get()
 // Override per build with -PdebMaintainer=email@example.com. jpackage renders it
 // as "<vendor> <value>", so pass a bare email here.
 val debMaintainerValue = providers.gradleProperty("debMaintainer")
-    .orElse("mhofficial2020@gmail.com")
+    .orElse("noreply@github.com")
 
 val ciBuild = providers.gradleProperty("ciBuild").isPresent
 
@@ -298,7 +298,7 @@ compose.desktop {
                 "jdk.httpserver",
                 "jdk.unsupported"
             )
-            vendor = "DrDisagree"
+            vendor = "Analoggeek"
             licenseFile.set(rootProject.file("LICENSE"))
 
             windows {
@@ -371,7 +371,7 @@ val packageDebUser = tasks.register("packageDebUser") {
                 "--app-image", appImage.get().asFile.absolutePath,
                 "--name", "TeleDrive",
                 "--app-version", debVersion,
-                "--vendor", "DrDisagree",
+                "--vendor", "Analoggeek",
                 "--linux-package-name", "teledrive",
                 "--linux-package-deps", DEB_DEPENDS,
                 "--linux-shortcut",
@@ -434,7 +434,7 @@ val packageRpmUser = tasks.register("packageRpmUser") {
                 "--app-image", appImage.get().asFile.absolutePath,
                 "--name", "TeleDrive",
                 "--app-version", debVersion,
-                "--vendor", "DrDisagree",
+                "--vendor", "Analoggeek",
                 "--linux-package-name", "teledrive",
                 "--linux-package-deps", RPM_DEPENDS,
                 "--linux-rpm-license-type", "Apache-2.0",
