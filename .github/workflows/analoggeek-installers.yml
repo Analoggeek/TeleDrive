@@ -109,7 +109,7 @@ jobs:
 
             These artifacts passed packaging in CI but have not been verified on physical devices. Back up your data and use them at your own risk.
           files: |
-            artifacts/*-universal-debug.apk
-            artifacts/*.msi
-            artifacts/*.exe
-            artifacts/*.dmg
+            artifacts/**/*-universal-debug.apk
+            artifacts/**/*.msi
+            artifacts/**/*.exe
+            artifacts/**/*.dmg
