@@ -8,7 +8,7 @@
 
 # TeleDrive
 
-**by Analoggeek**
+**by Analoggeek** · [Website](https://analoggeek.github.io/TeleDrive/) · [Preview downloads](https://github.com/Analoggeek/TeleDrive/releases)
 
 > **Release status:** Preview installers, when available, are listed on the [releases page](https://github.com/Analoggeek/TeleDrive/releases). They are not production-signed or verified on physical devices. The install instructions below describe the upstream project and may differ from preview builds. See [build status and instructions](docs/ANALOGGEEK-BUILDS.md). iOS and Intel macOS are not currently supported.
 

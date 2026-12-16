@@ -14,7 +14,7 @@
   const duration = (ms) => (reducedMotion.matches ? Math.min(ms, 150) : ms);
 
   const PLATFORMS = {
-    android: { label: "Android", pick: /-arm64-v8a-release\.apk$/i, family: /\.apk$/i },
+    android: { label: "Android", pick: /-arm64-v8a-release\.apk$/i, fallback: /-universal-debug\.apk$/i, family: /\.apk$/i },
     windows: { label: "Windows", pick: /\.msi$/i, family: /\.(msi|exe)$/i },
     linux: { label: "Linux", pick: /-x86_64\.AppImage$/i, fallback: /_amd64\.deb$/i, family: /\.(AppImage|deb|rpm)$/i },
     macos: { label: "macOS", pick: /\.dmg$/i, family: /\.dmg$/i },
@@ -208,7 +208,7 @@
 
   const showMissing = (item, link) => {
     item.classList.add("is-missing");
-    link.href = `${RELEASES_PAGE}/latest`;
+    link.href = RELEASES_PAGE;
     link.setAttribute("aria-disabled", "true");
     setText('[data-slot="file"]', MISSING_TEXT, item);
     setText('[data-slot="size"]', "", item);
@@ -327,11 +327,14 @@
     const meta = document.querySelector("[data-hero-meta]");
     if (!cta || !found.android) return;
     cta.href = found.android.asset.url;
-    if (meta) swapText(meta, `${found.android.release.tag} · ${formatSize(found.android.asset.size)} APK`);
+    if (meta) swapText(meta, `${found.android.release.prerelease ? "Preview · " : ""}${found.android.release.tag} · ${formatSize(found.android.asset.size)} APK`);
   };
 
   const render = (data) => {
-    const releases = stable(data);
+    const stableReleases = stable(data);
+    const releases = stableReleases.length ? stableReleases : data.releases
+      .filter((r) => !r.draft && r.prerelease)
+      .sort((a, b) => new Date(b.published) - new Date(a.published));
     if (releases.length === 0) return false;
     const latest = releases[0];
 

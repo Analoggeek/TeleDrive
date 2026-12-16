@@ -54,6 +54,10 @@ kotlin {
                 // vice versa). TDLight loads the matching library at runtime.
                 // TDLight publishes macos_arm64 only, so Intel Macs have no build.
                 val hostOs = System.getProperty("os.name").lowercase()
+                val hostArch = System.getProperty("os.arch").lowercase()
+                check(!hostOs.contains("mac") || hostArch in setOf("aarch64", "arm64")) {
+                    "Intel macOS is not supported: the TDLight native dependency is Apple Silicon only."
+                }
                 val nativesClassifier = when {
                     hostOs.contains("win") -> "windows_amd64"
                     hostOs.contains("mac") -> "macos_arm64"
