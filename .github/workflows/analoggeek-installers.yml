@@ -1,0 +1,115 @@
+name: Analoggeek installer builds
+
+# Build artifacts only: no automatic release publication or signing secrets.
+on:
+  push:
+    branches: [arena/f11c8e3b-teledrive]
+  workflow_dispatch:
+    inputs:
+      publish_preview:
+        description: Publish a clearly marked preview release after all builds succeed
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    name: Android universal debug APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build debug APK
+        run: ./gradlew :android:assembleDebug -PsplitAbis=false
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TeleDrive-Android-debug
+          path: android/build/outputs/apk/debug/*-universal-debug.apk
+          if-no-files-found: error
+
+  windows:
+    name: Windows x64 installers
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build MSI and EXE
+        run: ./gradlew :desktop:packageMsi :desktop:packageExe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TeleDrive-Windows-x64
+          path: |
+            desktop/build/compose/binaries/main/msi/*.msi
+            desktop/build/compose/binaries/main/exe/*.exe
+          if-no-files-found: error
+
+  macos:
+    name: macOS Apple Silicon DMG
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build DMG
+        run: |
+          test "$(uname -m)" = arm64
+          ./gradlew :desktop:packageDmg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TeleDrive-macOS-Apple-Silicon
+          path: desktop/build/compose/binaries/main/dmg/*.dmg
+          if-no-files-found: error
+
+  publish-preview:
+    name: Publish preview
+    if: github.event_name == 'workflow_dispatch' && inputs.publish_preview
+    needs: [android, windows, macos]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+      - name: Set preview version
+        id: version
+        run: |
+          version=$(sed -n 's/^appVersion = "\([^"]*\)"/\1/p' gradle/libs.versions.toml)
+          test -n "$version"
+          echo "tag=v${version}-analoggeek-preview.1" >> "$GITHUB_OUTPUT"
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.version.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          name: TeleDrive by Analoggeek — preview
+          prerelease: true
+          fail_on_unmatched_files: true
+          body: |
+            Preview builds based on Mahmud0808/TeleDrive, licensed under Apache 2.0.
+
+            * Android: universal **debug-signed** APK, for evaluation only. It is not suitable for Play Store release, and debug keys may differ between builds, preventing in-place updates.
+            * Windows: unsigned x64 MSI and EXE.
+            * macOS: unsigned, unnotarized Apple Silicon DMG; Gatekeeper may block it.
+            * iOS and Intel macOS are not supported and have no installers in this release.
+
+            These artifacts passed packaging in CI but have not been verified on physical devices. Back up your data and use them at your own risk.
+          files: |
+            artifacts/*-universal-debug.apk
+            artifacts/*.msi
+            artifacts/*.exe
+            artifacts/*.dmg
